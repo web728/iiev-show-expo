@@ -49,3 +49,11 @@ next-env.d.ts
 /playwright-report/
 /qa-screenshots/
 /public/uploads/
+
+# OpenNext
+.open-next
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
