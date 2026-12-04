@@ -73,5 +73,5 @@
     "workerd@1.20261201.1": true,
     "unrs-resolver@1.12.2": true
   },
-  "packageManager": "npm@11.19.1"
+  "packageManager": "npm@10.9.2"
 }
