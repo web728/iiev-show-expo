@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   motion,
   useReducedMotion,
-  type Variants,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
@@ -25,21 +24,6 @@ type ShowSectorsProps = {
 };
 
 const ease = [0.22, 1, 0.36, 1] as const;
-
-const headingVariant: Variants = {
-  hidden: {
-    y: "105%",
-    opacity: 0,
-  },
-  visible: {
-    y: "0%",
-    opacity: 1,
-    transition: {
-      duration: 0.95,
-      ease,
-    },
-  },
-};
 
 /* =========================================================
    INDIVIDUAL EDITORIAL ROW
@@ -234,19 +218,6 @@ export function ShowSectors({
       duration: reduced ? 0 : 0.8,
       delay: reduced ? 0 : delay,
       ease,
-    },
-  });
-
-  const headingLine = (delay: number) => ({
-    variants: headingVariant,
-    initial: reduced ? false : "hidden",
-    whileInView: "visible",
-    viewport: {
-      once: true,
-      amount: 0.25,
-    },
-    transition: {
-      delay,
     },
   });
 

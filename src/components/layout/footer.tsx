@@ -21,7 +21,6 @@ import type {
 } from "@/lib/data/edition";
 
 import { Icon } from "@/components/ui/icons";
-import { CookieSettingsButton } from "./consent";
 
 export function SiteFooter({
   edition,

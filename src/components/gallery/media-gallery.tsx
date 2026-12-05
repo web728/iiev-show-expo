@@ -395,7 +395,7 @@ function PhotosPanel({ photos }: { photos: Photo[] }) {
           className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
         >
           {[["all", photos.length] as const, ...folders].map(
-            ([key, total]) => {
+            ([key]) => {
               const selected = folder === key;
               const label =
                 key === "all"
@@ -530,7 +530,6 @@ function VideoCard({ src }: { src: string }) {
 
 function VideosPanel({
   videos,
-  extra,
 }: {
   videos: string[];
   extra: ReactNode;
@@ -667,7 +666,7 @@ export function MediaGallery({
                   ["photos", "Photos", Camera, photos.length],
                   ["videos", "Videos", Clapperboard, videos.length],
                 ] as const
-              ).map(([key, label, Icon, total]) => {
+              ).map(([key, label, Icon]) => {
                 const selected = tab === key;
 
                 return (

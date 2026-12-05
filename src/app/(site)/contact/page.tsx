@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   BadgeHelp,
   Building2,
-  CheckCircle2,
   Mail,
   MapPin,
   MessageSquareText,

@@ -1,7 +1,6 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 
 import {
   ArrowUpRight,
@@ -9,7 +8,6 @@ import {
   CalendarDays,
   CarFront,
   Coffee,
-  ExternalLink,
   MapPin,
   Navigation,
   Warehouse,
@@ -138,7 +136,7 @@ export default async function VenuePage() {
             <Eyebrow>About the Venue</Eyebrow>
 
             <h2 className="mt-5 text-[clamp(2rem,4vw,3.5rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#102A1E]">
-              Located in Pune's
+              Located in Pune&apos;s
               <span className="text-[#23A455]">
                 {" "}automotive region.
               </span>

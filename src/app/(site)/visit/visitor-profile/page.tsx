@@ -7,15 +7,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
-  CarFront,
   Factory,
   GraduationCap,
   Handshake,
-  Leaf,
-  MapPin,
   PlugZap,
   Truck,
-  UsersRound,
 } from "lucide-react";
 
 import { PageHero } from "@/components/ui/page-hero";

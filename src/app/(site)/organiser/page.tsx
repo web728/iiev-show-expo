@@ -1,7 +1,6 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowUpRight,
   Building2,
@@ -182,7 +181,7 @@ export default function OrganiserPage() {
 
           <AboutReveal className="mx-auto mt-12 max-w-5xl">
             <div className="grid overflow-hidden rounded-2xl border border-[#DFE8E1] bg-[#DFE8E1] gap-px sm:grid-cols-2 lg:grid-cols-4">
-              {sectors.map((sector, index) => (
+              {sectors.map((sector) => (
                 <div
                   key={sector}
                   className="group flex min-h-[125px] flex-col justify-between bg-white p-6 transition-colors duration-300 hover:bg-[#EAF6EE]"
@@ -313,7 +312,7 @@ export default function OrganiserPage() {
           </h2>
 
           <p className="mx-auto mt-5 max-w-xl text-sm leading-8 text-white/70">
-            Learn more about the company's exhibition
+            Learn more about the company&apos;s exhibition
             portfolio and international trade events.
           </p>
 

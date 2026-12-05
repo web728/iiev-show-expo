@@ -45,7 +45,7 @@ const FakeDraft={
     const doc={_id:data.submissionKey,createdAt:new Date(),updatedAt:new Date(),
       sheetRevision:-1, revision:0, mail1Sent:false,mail2Sent:false,...data};
     records.set(data.submissionKey,doc);return doc},
-  find(filter){return new Q(limit=>Array.from(records.values()).filter(d=>
+  find(){return new Q(limit=>Array.from(records.values()).filter(d=>
     (d.sheetRevision < d.revision || (d.state==='submitted'&&(!d.mail1Sent||!d.mail2Sent)))
   ).slice(0,limit))},
 };
@@ -65,7 +65,7 @@ const aliases={
   '@/lib/forms/website-email':{sendWebsiteNotification:async(args)=>{emails.push(args.recipient)}},
 };
 const originalLoad=Module._load;
-Module._load=function(request,parent,isMain){if(request in aliases)return aliases[request];return originalLoad.apply(this,arguments)};
+Module._load=function(request){if(request in aliases)return aliases[request];return originalLoad.apply(this,arguments)};
 require.extensions['.ts']=function(module,filename){let text=fs.readFileSync(filename,'utf8');let compiled=ts.transpileModule(text,{fileName:filename,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;module._compile(compiled,filename)};
 const P=require(path.join(__dirname,'lib/website-forms/pipeline.ts'));
 (async()=>{

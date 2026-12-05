@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -26,6 +27,10 @@ import {
 } from "lucide-react";
 
 import { mainNav, type NavItem } from "@/config/site";
+
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -104,10 +109,14 @@ function DesktopItem({
     }, 140);
   };
 
-  // Close when the route changes.
+  // Reset the menu on route changes before rendering the new route.
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
+    setOpen(false);
+  }
   useEffect(() => {
     clearTimer();
-    setOpen(false);
   }, [pathname]);
 
   // Clean up the timer on unmount.
@@ -392,7 +401,7 @@ function MobileMenu({
   pathname: string;
   editionLine: string;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
   const [expanded, setExpanded] = useState<string | null>(
     null
   );
@@ -400,21 +409,17 @@ function MobileMenu({
   const triggerRef = useRef<Element | null>(null);
   const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Open the section of the current page by default.
-  useEffect(() => {
-    if (!open) return;
-
-    const current = mainNav.find(
-      (item) =>
-        item.children?.length && isActive(pathname, item)
-    );
-
-    setExpanded(current?.href ?? null);
-  }, [open, pathname]);
+  // Reset the expanded section only when the drawer or route changes.
+  const [previousContext, setPreviousContext] = useState({ open, pathname });
+  if (previousContext.open !== open || previousContext.pathname !== pathname) {
+    setPreviousContext({ open, pathname });
+    if (open) {
+      const current = mainNav.find(
+        (item) => item.children?.length && isActive(pathname, item)
+      );
+      setExpanded(current?.href ?? null);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -849,9 +854,11 @@ export function SiteHeader({
       window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    closeMobile();
-  }, [pathname, closeMobile]);
+  const [previousPathname, setPreviousPathname] = useState(pathname);
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
+    setMobileOpen(false);
+  }
 
   return (
     <>

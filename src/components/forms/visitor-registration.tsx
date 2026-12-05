@@ -5,10 +5,6 @@ import { SmartForm, type SuccessData } from "./smart-form";
 import { visitorFields } from "./configs";
 
 function VisitorSuccess({ data }: { data: SuccessData }) {
-  const reference = typeof data.ref === "string"
-    ? data.ref
-    : typeof data.reference === "string" ? data.reference : "";
-
   return (
     <div>
       <CheckCircle2 className="size-12 text-[#23A455]" aria-hidden="true" />

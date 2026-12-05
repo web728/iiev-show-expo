@@ -335,7 +335,7 @@ export function IndustryAudience({
               <span className="h-[2px] w-8 bg-brand-dark" />
 
               <span className="text-xs font-bold uppercase tracking-[0.18em] text-brand-dark">
-                Who you'll meet
+                Who you&apos;ll meet
               </span>
             </motion.div>
 

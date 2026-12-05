@@ -3,9 +3,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
-  FileSearch,
   MapPin,
 } from "lucide-react";
 
@@ -26,56 +23,6 @@ export const metadata: Metadata = pageMetadata({
     "Explore the history of India International EV Show since 2022, including previous exhibitions, locations, dates and supporting event records.",
   path: "/past-editions/",
 });
-
-type Confidence = "high" | "medium" | "low";
-
-const confidenceConfig = {
-  high: {
-    label: "Verified",
-    Icon: CheckCircle2,
-    className:
-      "border-[#23A455]/25 bg-[#23A455]/10 text-[#16893F]",
-  },
-  medium: {
-    label: "Reported",
-    Icon: FileSearch,
-    className:
-      "border-[#D7E3D9] bg-[#F1F5F1] text-[#425B48]",
-  },
-  low: {
-    label: "Being verified",
-    Icon: Clock3,
-    className:
-      "border-[#E4E8E3] bg-[#F5F6F4] text-[#59665C]",
-  },
-} as const;
-
-function Status({
-  confidence,
-}: {
-  confidence: Confidence;
-}) {
-  const config = confidenceConfig[confidence];
-  const StatusIcon = config.Icon;
-
-  return (
-    <span
-      className={`
-        inline-flex w-fit items-center gap-2
-        rounded-full border px-3 py-1.5
-        text-[10px] font-bold
-        ${config.className}
-      `}
-    >
-      <StatusIcon
-        size={13}
-        strokeWidth={2}
-        aria-hidden="true"
-      />
-      {config.label}
-    </span>
-  );
-}
 
 export default async function PastEditionsPage() {
   const editions = await getPastEditions();
@@ -116,7 +63,7 @@ export default async function PastEditionsPage() {
               together businesses working in electric
               vehicles, components, charging infrastructure
               and mobility technologies. Explore the
-              exhibition's previous events and their
+              exhibition&apos;s previous events and their
               available historical records.
             </p>
           </AboutReveal>

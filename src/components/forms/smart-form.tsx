@@ -233,6 +233,7 @@ export function SmartForm({
               item.data && typeof item.data === "object" && !Array.isArray(item.data)) {
             const data = item.data as Record<string, unknown>;
             if (isUuid(item.submissionKey)) key = item.submissionKey;
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore browser storage after hydration.
             setRestoredDraft(data);
             pendingDraftRef.current = data;
             draftVersionRef.current = 1;
@@ -260,6 +261,7 @@ export function SmartForm({
     const savedCountry = restoredDraft.country;
     const savedDial = restoredDraft.phoneCountry;
     if (typeof savedCountry === "string" && (COUNTRIES as readonly string[]).includes(savedCountry) && savedCountry !== country) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Render country-specific controls before restoring their values.
       setCountry(savedCountry);
       return;
     }

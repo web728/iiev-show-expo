@@ -10,7 +10,6 @@ import {
   Factory,
   Handshake,
   LayoutGrid,
-  MapPin,
   PackageSearch,
   Presentation,
   ShieldCheck,
@@ -300,16 +299,7 @@ function BookStallButton({ large = false }: { large?: boolean }) {
 /* ---------- Page ---------- */
 
 export default async function WhyExhibitPage() {
-  const edition = await getCurrentEdition();
-
-  const venue = [
-    edition.venue.name,
-    edition.venue.locality,
-    edition.venue.city,
-    edition.venue.region,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  await getCurrentEdition();
 
   return (
     <>

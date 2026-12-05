@@ -84,7 +84,7 @@ const sections: LegalSection[] = [
           depends on the configured analytics settings.
         </p>
         <p>
-          The website's consent interface is intended
+          The website&apos;s consent interface is intended
           to load optional analytics only after you
           select the analytics option.
         </p>
@@ -130,7 +130,7 @@ const sections: LegalSection[] = [
         <p>
           These services may have their own privacy
           and cookie policies. Where you leave the
-          IIEV Show website, the destination site's
+          IIEV Show website, the destination site&apos;s
           policies apply.
         </p>
       </>
@@ -169,7 +169,7 @@ export default function CookiePolicyPage() {
         </h2>
 
         <p className="mt-3 max-w-xl text-sm leading-7 text-[#526658]">
-          Open the website's cookie preferences to review
+          Open the website&apos;s cookie preferences to review
           or change your analytics choice.
         </p>
 

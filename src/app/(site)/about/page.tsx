@@ -227,7 +227,7 @@ export default async function AboutPage() {
             </p>
 
             <h2 className="mt-5 text-[clamp(2rem,4.4vw,3.8rem)] font-extrabold leading-[1.12] tracking-[-0.055em]">
-              An exhibition in India's
+              An exhibition in India&apos;s
               <span className="text-[#23A455]">
                 {" "}automotive manufacturing region.
               </span>

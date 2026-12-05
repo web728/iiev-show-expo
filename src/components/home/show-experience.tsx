@@ -3,7 +3,6 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   motion,
   useReducedMotion,
@@ -13,7 +12,6 @@ import {
 } from "framer-motion";
 import {
   ArrowUpRight,
-  ArrowRight,
   MoveDown,
 } from "lucide-react";
 
@@ -602,7 +600,7 @@ export function ShowExperience({
                       ease,
                     }}
                   >
-                    See what's next.
+                    See what&apos;s next.
                   </motion.span>
 
                 </span>

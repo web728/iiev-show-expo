@@ -28,7 +28,7 @@ export function recipients(): string[] {
 export async function sendWebsiteNotification(args: {
   recipient: string; form: WebForm; data: WebsiteDraftData; submittedAt: Date; ref: string;
 }) {
-  const { recipient, form, data, submittedAt, ref } = args;
+  const { recipient, form, data, submittedAt } = args;
   const label = LABEL[form];
   const contact = data.company || data.fullName || "Website Visitor";
   const subject = `[IIEV Show Website] ${label} — ${contact}`.slice(0, 180).replace(/[\r\n]/g, " ");

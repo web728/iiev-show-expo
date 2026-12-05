@@ -3,16 +3,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   BatteryCharging,
   Boxes,
   CarFront,
   Cpu,
   Factory,
-  FlaskConical,
-  Gauge,
-  MapPin,
   Network,
   PlugZap,
   Recycle,

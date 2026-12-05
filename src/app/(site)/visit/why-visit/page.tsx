@@ -3,10 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
-  ArrowRight,
   ArrowUpRight,
   BatteryCharging,
-  CalendarDays,
   Car,
   CarFront,
   Check,

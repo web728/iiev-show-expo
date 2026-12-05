@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
-  CheckCircle2,
   ClipboardCheck,
   MapPin,
   QrCode,

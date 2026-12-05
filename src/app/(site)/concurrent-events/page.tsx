@@ -7,8 +7,6 @@ import {
   ArrowUpRight,
   BatteryCharging,
   CalendarDays,
-  CheckCircle2,
-  Clock3,
   MapPin,
   Sun,
 } from "lucide-react";

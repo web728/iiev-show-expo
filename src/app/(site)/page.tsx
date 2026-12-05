@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight, CalendarDays, Download, MapPin } from "lucide-react";
 import { CompactHero } from "@/components/home/compact-hero";
 import {
   Reveal,
   LineHeading,
   ImageReveal,
-  EditorialRow,
   HeroEntrance,
   DividerReveal,
-  HoverLift,
 } from "@/components/home/home-animations";
 import { IndustryAudience } from "@/components/home/industry-audience";
 import { ShowExperience } from "@/components/home/show-experience";
-import { EventEssentials } from "@/components/home/event-essentials";
 import { ParticipateSection } from "@/components/home/participate-section";
 import { ShowSectors } from "@/components/home/show-sectors";
 
@@ -73,20 +68,6 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
       <span className="h-[2px] w-7 bg-current" aria-hidden="true" />
       {children}
     </p>
-  );
-}
-
-function PrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="group inline-flex min-h-12 items-center gap-5 rounded-full bg-brand py-2 pl-6 pr-2 text-sm font-bold text-white transition-colors duration-300 hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-    >
-      {children}
-      <span className="grid size-9 place-items-center rounded-full bg-white text-brand-dark transition-transform duration-300 group-hover:rotate-45 group-hover:scale-105">
-        <ArrowUpRight size={17} aria-hidden="true" />
-      </span>
-    </Link>
   );
 }
 
@@ -208,7 +189,7 @@ export default function HomePage() {
         </div>
 
         <p className="mt-5 hidden max-w-[210px] text-xs leading-6 text-white/45 lg:block">
-          A strategic meeting point for India's electric
+          A strategic meeting point for India&apos;s electric
           mobility industry.
         </p>
       </Reveal>
