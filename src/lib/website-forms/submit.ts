@@ -77,7 +77,7 @@ export async function submitWebsiteLead(input: WebsiteLeadInput) {
     lead = await WebsiteLead.findOneAndUpdate(
       { submissionKey: input.submissionKey },
       { $setOnInsert: { ...input, submittedAt: new Date(), sheetSynced: false, mail1Sent: false, mail2Sent: false } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
     ).lean() as PersistedLead | null;
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === 11000) {

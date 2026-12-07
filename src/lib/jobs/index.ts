@@ -129,6 +129,7 @@ async function runSheets(entity: EntityName, doc: Record<string, unknown>): Prom
 }
 
 async function runOrganiserEmail(entity: EntityName, doc: Record<string, unknown>): Promise<Outcome> {
+  if (!getEmailAdapter().configured()) return { status: "skipped", reason: "Email not configured" };
   const to = await organiserRecipients();
   if (!to.length) return { status: "skipped", reason: "No organiser recipients configured" };
   const rows = entity === "Lead" ? leadRows(doc) : visitorRows(doc);

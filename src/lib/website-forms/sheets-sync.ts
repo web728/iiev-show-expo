@@ -205,7 +205,7 @@ export async function saveWebsiteDraft(input: {
     await WebsiteDraft.findOneAndUpdate(
       { submissionKey: input.submissionKey, form: input.form, state: "draft" },
       change,
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+      { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true },
     );
   } catch (error) {
     if (!isDuplicateKey(error)) throw error;
@@ -271,7 +271,7 @@ export async function syncWebsiteDraftToSheet(submissionKey: string): Promise<{
       ],
     },
     { $set: { sheetLeaseUntil: lease } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!leased) return { synced: false, sheetRange: current.sheetRange };
 

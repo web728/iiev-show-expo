@@ -230,7 +230,7 @@ async function transitionVisitor(
       $set: { status, ...extra },
       $push: { statusHistory: { status, by: actor.email, reason } },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (updated) return updated;
   const exists = await Visitor.exists({ _id: id });
@@ -272,7 +272,7 @@ export async function approveVisitor(id: string, actor: Actor) {
       $inc: { badgeVersion: 1 },
       $push: { statusHistory: { status: "approved", by: actor.email } },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (!updated) throw new VisitorError("INVALID_STATE", "Visitor was changed by another administrator.");
   await enqueueBadgeSafely(updated._id, currentVersion + 1);
@@ -322,7 +322,7 @@ export async function reissueBadge(id: string, actor: Actor, sendEmail = true): 
       $inc: { badgeVersion: 1 },
       $push: { statusHistory: { status: visitor.status, by: actor.email, reason: `Badge reissued v${version}` } },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (!updated) throw new VisitorError("INVALID_STATE", "Visitor was modified by another administrator.");
   if (sendEmail) await enqueueBadgeSafely(updated._id, version);

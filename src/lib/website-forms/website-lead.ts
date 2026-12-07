@@ -292,7 +292,7 @@ async function sendOnce(args: {
       ],
     },
     { $set: { [leaseField]: lease } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!claimed) {
     const latest = await WebsiteDraft.findOne({ submissionKey: lead.submissionKey }).lean();
@@ -431,7 +431,7 @@ export async function submitWebsiteLead(input: WebsiteLeadInput): Promise<{
       lead = (await WebsiteLead.findOneAndUpdate(
         { submissionKey: input.submissionKey },
         { $setOnInsert: document },
-        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true },
       ).lean()) as PersistedLead | null;
     } catch (error) {
       if (!isDuplicateKey(error)) throw error;

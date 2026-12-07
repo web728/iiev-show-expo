@@ -134,7 +134,7 @@ export async function checkIn(opts: {
       $set: { status: "checked_in", checkedInAt: checkedAt },
       $push: { statusHistory: { status: "checked_in", by: actor.email } },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (updated) {
     await audit("ok", updated);
@@ -149,7 +149,7 @@ export async function checkIn(opts: {
   updated = await Visitor.findOneAndUpdate(
     { ...scanFilter, checkInCount: { $gte: 1 } },
     { $inc: { checkInCount: 1 }, $set: { status: "checked_in" } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (updated) {
     await audit("duplicate", updated);

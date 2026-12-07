@@ -116,6 +116,9 @@ describe("lead submission (MongoDB is the system of record)", () => {
     const r = await svc.createLead("contact", { idempotencyKey: randomUUID(), fullName: "A", email: "a@example.com", privacyAccepted: true, marketingOptIn: false }, "1.1.1.1");
     await svc.processDueJobs(10, r.id);
     expect(await M.Lead.countDocuments({ _id: r.id })).toBe(1);
+    const organiser = await M.IntegrationJob.findOne({ entityId: r.id, kind: "email_organiser" }).lean<{ status: string; lastError: string }>();
+    expect(organiser!.status).toBe("failed");
+    expect(organiser!.lastError).toContain("NOTIFY_EMAILS");
     const ack = await M.IntegrationJob.findOne({ entityId: r.id, kind: "email_ack" }).lean<{ status: string; attempts: number; nextRunAt: Date; lastError: string }>();
     expect(ack!.status).toBe("failed");
     expect(ack!.attempts).toBe(1);

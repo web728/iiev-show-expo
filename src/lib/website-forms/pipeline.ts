@@ -73,7 +73,7 @@ export async function finalizeWebsiteDraft(input: {
           },
           $inc: { revision: 1 },
         },
-        { new: true, runValidators: true },
+        { returnDocument: "after", runValidators: true },
       );
       if (updated) return { ref: input.ref, newlyFinalized: true };
       continue;
@@ -138,7 +138,7 @@ async function sendOrganiserOnce(
       ],
     },
     { $set: { [leaseKey]: leaseUntil } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!claimed) {
     const latest = await WebsiteDraft.findOne({ submissionKey: key })

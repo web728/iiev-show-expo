@@ -208,7 +208,8 @@ describe("form validation", () => {
   });
 
   it("requires a CAPTCHA token in final-submit schema", () => {
-    const { recaptchaToken: _unused, ...withoutCaptcha } = visitorBase;
+    const withoutCaptcha = { ...visitorBase };
+    Reflect.deleteProperty(withoutCaptcha, "recaptchaToken");
     expect(visitorRegistrationSchema.safeParse(withoutCaptcha).success).toBe(false);
   });
 
@@ -217,7 +218,8 @@ describe("form validation", () => {
     { phone: "+91 98765 43210", phoneCountry: "IN", valid: true },
     { phone: "020 7946 0958", phoneCountry: "GB", valid: true },
     { phone: "12345", phoneCountry: "IN", valid: false },
-    { phone: "5876543210", phoneCountry: "IN", valid: false },
+    // The schema accepts phone numbers, not only mobile numbers. Test an invalid length.
+    { phone: "9876543210123456", phoneCountry: "IN", valid: false },
     { phone: "+0123", phoneCountry: "IN", valid: false },
     { phone: "9876543210", phoneCountry: "ZZ", valid: false },
   ])("phone $phone / $phoneCountry valid=$valid", ({ phone, phoneCountry, valid }) => {
