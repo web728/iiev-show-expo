@@ -1,38 +1,66 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
-	"name": "iiev-website",
-	"compatibility_date": "2026-12-02",
-	"compatibility_flags": [
-		"nodejs_compat",
-		"global_fetch_strictly_public"
-	],
-	"assets": {
-		"directory": ".open-next/assets",
-		"binding": "ASSETS"
-	},
-	"services": [
-		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "WORKER_SELF_REFERENCE",
-			"service": "iiev-website"
-		}
-	],
-	"r2_buckets": [
-		// Use R2 incremental cache
-		// See https://opennext.js.org/cloudflare/caching
-		{
-			"binding": "NEXT_INC_CACHE_R2_BUCKET",
-			// Create the bucket before deploying
-			// You can change the bucket name if you want
-			// See https://developers.cloudflare.com/workers/wrangler/commands/#r2-bucket-create
-			"bucket_name": "iiev-website-opennext-cache"
-		}
-	],
-	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
-		"binding": "IMAGES"
-	}
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "iiev-website",
+  "compatibility_date": "2026-12-02",
+
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+
+  "keep_vars": true,
+
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.iievshow.com",
+    "SITE_ENV": "production",
+    "ALLOW_INDEXING": "true",
+
+    "ADMIN_SESSION_HOURS": "10",
+    "TRUSTED_PROXY_HOPS": "1",
+
+    "MONGODB_DB": "IIEV Expo",
+    "MONGODB_POOL_SIZE": "10",
+    "MONGODB_AUTO_INDEX": "false",
+
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "web@futurextrade.com",
+
+    "EMAIL_FROM": "IIEV Show Website <web@futurextrade.com>",
+    "NOTIFY_EMAILS": "admin@futurextrade.com,info@futurextrade.com",
+    "SEND_ACKNOWLEDGEMENTS": "true",
+    "NOTIFY_ON_VISITOR": "false",
+
+    "GOOGLE_SERVICE_ACCOUNT_EMAIL": "futurextrade-forms@futurex-trade-508809.iam.gserviceaccount.com",
+    "GOOGLE_SHEETS_ID": "1xlgR6wuIn74H23sLCHEdfj75h3BHisbG6zUgNpFUmkY",
+
+    "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "6Ld0gBEuAAAAAFLQlhy2suWDUTyhoogVjQr75UUc"
+  },
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  "services": [
+    {
+      // Self-reference service binding
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "iiev-website"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      // R2 incremental cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "iiev-website-opennext-cache"
+    }
+  ],
+
+  "images": {
+    // Enable image optimization
+    "binding": "IMAGES"
+  }
 }
