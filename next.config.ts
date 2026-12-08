@@ -20,10 +20,17 @@ const csp = [
     "'self'",
     "'unsafe-inline'",
     ...(isProd ? [] : ["'unsafe-eval'"]),
+
+    // Google Analytics and Tag Manager
     "https://www.googletagmanager.com",
+
+    // Google reCAPTCHA v2
     "https://www.google.com/recaptcha/",
     "https://www.gstatic.com/recaptcha/",
     "https://www.recaptcha.net/recaptcha/",
+
+    // Cloudflare Web Analytics
+    "https://static.cloudflareinsights.com",
   ].join(" "),
 
   "style-src 'self' 'unsafe-inline'",
@@ -35,19 +42,30 @@ const csp = [
   [
     "connect-src",
     "'self'",
+
+    // Google Analytics
     "https://www.google-analytics.com",
     "https://*.google-analytics.com",
     "https://www.googletagmanager.com",
+
+    // Google reCAPTCHA
     "https://www.google.com",
     "https://www.gstatic.com",
     "https://www.recaptcha.net",
+
+    // Cloudflare Web Analytics
+    "https://cloudflareinsights.com",
   ].join(" "),
 
   [
     "frame-src",
+
+    // Google reCAPTCHA frames
     "https://www.google.com",
     "https://recaptcha.google.com",
     "https://www.recaptcha.net",
+
+    // YouTube video embeds
     "https://www.youtube-nocookie.com",
   ].join(" "),
 
@@ -234,4 +252,10 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());
+/* =========================================================
+   CLOUDFLARE OPENNEXT DEVELOPMENT INITIALIZATION
+========================================================= */
+
+import("@opennextjs/cloudflare").then((m) =>
+  m.initOpenNextCloudflareForDev()
+);
