@@ -1,3 +1,4 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
@@ -10,6 +11,18 @@
   ],
 
   "keep_vars": true,
+  "workers_dev": true,
+
+  "routes": [
+    {
+      "pattern": "iievshow.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.iievshow.com",
+      "custom_domain": true
+    }
+  ],
 
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://www.iievshow.com",
