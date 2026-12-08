@@ -25,55 +25,61 @@
   ],
 
   "vars": {
+    // Production environment
     "NEXT_PUBLIC_SITE_URL": "https://www.iievshow.com",
     "SITE_ENV": "production",
     "ALLOW_INDEXING": "true",
 
+    // Security configuration
     "ADMIN_SESSION_HOURS": "10",
     "TRUSTED_PROXY_HOPS": "1",
 
+    // MongoDB
     "MONGODB_DB": "IIEV Expo",
     "MONGODB_POOL_SIZE": "10",
     "MONGODB_AUTO_INDEX": "false",
 
+    // SMTP email
     "SMTP_HOST": "smtp.gmail.com",
     "SMTP_PORT": "465",
     "SMTP_USER": "web@futurextrade.com",
-
     "EMAIL_FROM": "IIEV Show Website <web@futurextrade.com>",
     "NOTIFY_EMAILS": "admin@futurextrade.com,info@futurextrade.com",
     "SEND_ACKNOWLEDGEMENTS": "true",
     "NOTIFY_ON_VISITOR": "false",
 
+    // Google Sheets
     "GOOGLE_SERVICE_ACCOUNT_EMAIL": "futurextrade-forms@futurex-trade-508809.iam.gserviceaccount.com",
     "GOOGLE_SHEETS_ID": "1xlgR6wuIn74H23sLCHEdfj75h3BHisbG6zUgNpFUmkY",
 
+    // Google reCAPTCHA
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "6Ld0gBEuAAAAAFLQlhy2suWDUTyhoogVjQr75UUc"
   },
 
+  // Static assets: images, CSS, JS, fonts, videos
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
 
+  // OpenNext self-reference
   "services": [
     {
-      // Self-reference service binding
       "binding": "WORKER_SELF_REFERENCE",
       "service": "iiev-website"
     }
   ],
 
+  // Incremental cache
   "r2_buckets": [
     {
-      // R2 incremental cache
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "iiev-website-opennext-cache"
     }
   ],
 
+  // Cloudflare image optimization
   "images": {
-    // Enable image optimization
     "binding": "IMAGES"
   }
 }
