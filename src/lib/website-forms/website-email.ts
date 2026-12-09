@@ -37,6 +37,7 @@ export async function sendWebsiteNotification(args: {
 
   await sendLeadNotification({
     to: recipient,
+    idempotencyKey: `website:${ref}:${recipient.toLowerCase()}`,
     label: FORM_LABELS[form],
     company: typeof data.company === "string" ? data.company : "",
     name: typeof data.fullName === "string" ? data.fullName : "",

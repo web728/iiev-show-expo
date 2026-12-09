@@ -1,4 +1,5 @@
 import "server-only";
+import { mailConfigured } from "@/lib/integrations/mail-transport";
 import { NextResponse } from "next/server";
 import { connectDb, isDbConfigured, databaseErrorCategory } from "@/lib/db/connect";
 
@@ -11,7 +12,7 @@ export async function GET() {
     app: "ok",
     sheets: process.env.GOOGLE_SHEETS_ID && process.env.GOOGLE_SERVICE_ACCOUNT_BASE64
       ? "configured" : "not_configured",
-    email: process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.EMAIL_FROM
+    email: mailConfigured()
       ? "configured" : "not_configured",
     db: "not_configured",
   };

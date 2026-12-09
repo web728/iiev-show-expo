@@ -1,5 +1,5 @@
 import "server-only";
-import nodemailer, { type Transporter } from "nodemailer";
+import { mailConfigured, sendIntegrationMail } from "@/lib/integrations/mail-transport";
 import { log } from "@/lib/log";
 
 export type EmailMessage = {
@@ -30,34 +30,11 @@ const validEmail = (value: string): boolean => EMAIL_RE.test(value) && value.len
 
 /** Compatible with Gmail app-password SMTP and transactional SMTP relays. */
 class SmtpAdapter implements EmailAdapter {
-  readonly name = "smtp";
+get name() {
+  return "smtp";
+}
 
-  configured(): boolean {
-    const port = Number(process.env.SMTP_PORT || 465);
-    return Boolean(
-      process.env.SMTP_HOST?.trim() &&
-      process.env.SMTP_USER?.trim() &&
-      process.env.SMTP_PASS?.trim() &&
-      process.env.EMAIL_FROM?.trim() &&
-      Number.isSafeInteger(port) && port >= 1 && port <= 65535,
-    );
-  }
-
-  private getTransporter(): Transporter {
-    if (!this.configured()) throw new Error("SMTP configuration incomplete");
-    const port = Number(process.env.SMTP_PORT || 465);
-    return nodemailer.createTransport({
-      host: process.env.SMTP_HOST!.trim(),
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-      pool: false,
-      connectionTimeout: 15_000,
-      greetingTimeout: 15_000,
-      socketTimeout: 30_000,
-    });
-  }
+  configured(): boolean { return mailConfigured(); }
 
   async send(msg: EmailMessage): Promise<EmailResult> {
     if (!this.configured()) return { status: "not_configured" };
@@ -76,18 +53,16 @@ class SmtpAdapter implements EmailAdapter {
     )) throw new Error("Invalid email attachments");
 
     // Sender must be verified by the SMTP provider. Never use user email as `from`.
-    const info = await this.getTransporter().sendMail({
-      from: process.env.EMAIL_FROM,
-      to: recipients.join(", "),
+    const id = await sendIntegrationMail({
+      to: recipients,
       replyTo: msg.replyTo,
       subject,
       text: msg.text,
       html: msg.html,
       attachments,
     });
-    if (info.rejected?.length) throw new Error("SMTP rejected one or more recipients");
-    log.info("email.sent", { adapter: this.name, messageId: info.messageId });
-    return { status: "sent", id: info.messageId };
+    log.info("email.sent", { adapter: this.name, messageId: id });
+    return { status: "sent", id: id };
   }
 }
 

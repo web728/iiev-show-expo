@@ -1,5 +1,5 @@
 import "server-only";
-import nodemailer from "nodemailer";
+import { mailConfigured, sendIntegrationMail } from "@/lib/integrations/mail-transport";
 import { siteConfig } from "@/config/site";
 
 export type EmailField = [label: string, value: unknown];
@@ -65,34 +65,7 @@ export function emailRecipients(): [string, string] {
   return [addresses[0], addresses[1]];
 }
 
-function smtp(): ReturnType<typeof nodemailer.createTransport> {
-  const { SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !EMAIL_FROM) {
-    throw new Error("SMTP_HOST, SMTP_USER, SMTP_PASS and EMAIL_FROM are required");
-  }
-  const port = Number(process.env.SMTP_PORT ?? "465");
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("SMTP_PORT must be a valid TCP port");
-  }
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port,
-    secure: port === 465,
-    requireTLS: port !== 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-    pool: false,
-    connectionTimeout: 15_000,
-    greetingTimeout: 15_000,
-    socketTimeout: 30_000,
-  });
-}
-
-export function emailConfigured(): boolean {
-  return Boolean(
-    process.env.SMTP_HOST && process.env.SMTP_USER &&
-    process.env.SMTP_PASS && process.env.EMAIL_FROM,
-  );
-}
+export const emailConfigured = mailConfigured;
 
 export async function sendLeadNotification(args: {
   to: string;
@@ -102,6 +75,7 @@ export async function sendLeadNotification(args: {
   submittedAt: string;
   rows: EmailField[];
   replyTo?: string;
+  idempotencyKey?: string;
 }): Promise<void> {
   if (!ADDRESS_RE.test(args.to)) throw new Error("Invalid notification recipient");
 
@@ -119,8 +93,8 @@ export async function sendLeadNotification(args: {
       .map(([label, value]) => `${label}: ${displayValue(value)}`),
   ].join("\n");
 
-  const sent = await smtp().sendMail({
-    from: process.env.EMAIL_FROM,
+  await sendIntegrationMail({
+    idempotencyKey: args.idempotencyKey,
     to: args.to,
     replyTo: args.replyTo && ADDRESS_RE.test(args.replyTo) ? args.replyTo : undefined,
     subject,
@@ -128,7 +102,4 @@ export async function sendLeadNotification(args: {
     html: notificationHtml({ formLabel, submittedAt: args.submittedAt, rows: args.rows }),
   });
 
-  if (sent.rejected.length > 0 || !sent.accepted.length) {
-    throw new Error(`SMTP did not accept recipient ${args.to}`);
-  }
 }
