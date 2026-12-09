@@ -1,5 +1,6 @@
 import "server-only";
-import mongoose, { Schema, Types, type Model } from "mongoose";
+import { defineModel } from "@/models/_helpers";
+import { Schema, Types, type Model } from "mongoose";
 
 export const WEB_FORMS = [
   "stall", "visitor", "contact", "sponsorship", "partner",
@@ -112,5 +113,4 @@ WebsiteDraftSchema.index({ form: 1, state: 1, updatedAt: -1 });
 WebsiteDraftSchema.index({ state: 1, updatedAt: -1 });
 
 export const WebsiteDraft: Model<WebsiteDraftDocument> =
-  (mongoose.models.WebsiteDraft as Model<WebsiteDraftDocument> | undefined) ??
-  mongoose.model<WebsiteDraftDocument>("WebsiteDraft", WebsiteDraftSchema);
+  defineModel<WebsiteDraftDocument>("WebsiteDraft", WebsiteDraftSchema);

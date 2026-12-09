@@ -1,5 +1,6 @@
 import "server-only";
 import { connectDb, isDbConfigured } from "@/lib/db/connect";
+import { currentRequestScope, trackRequestTask } from "@/lib/db/request-scope.mjs";
 import { Redirect } from "@/models/content";
 
 // CMS-managed redirects for src/proxy.ts. Read straight from MongoDB (the proxy runs on the
@@ -27,15 +28,20 @@ async function load(): Promise<Map<string, RedirectRow>> {
 export async function getRedirectMap(): Promise<Map<string, RedirectRow>> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.map;
   if (!isDbConfigured()) return new Map();
-  inflight ??= Promise.race([
-    load(),
-    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("redirect lookup timeout")), LOOKUP_TIMEOUT_MS)),
+  const scoped = Boolean(currentRequestScope());
+  if (!scoped && inflight) return inflight;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const lookup = Promise.race([
+    trackRequestTask(load()),
+    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("redirect lookup timeout")), LOOKUP_TIMEOUT_MS); }),
   ])
     .catch(() => cache?.map ?? new Map<string, RedirectRow>())
     .then((map) => {
+      if (timer) clearTimeout(timer);
       cache = { at: Date.now(), map };
-      inflight = null;
+      if (!scoped) inflight = null;
       return map;
     });
-  return inflight;
+  if (!scoped) inflight = lookup;
+  return lookup;
 }

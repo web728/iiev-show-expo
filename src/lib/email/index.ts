@@ -31,7 +31,6 @@ const validEmail = (value: string): boolean => EMAIL_RE.test(value) && value.len
 /** Compatible with Gmail app-password SMTP and transactional SMTP relays. */
 class SmtpAdapter implements EmailAdapter {
   readonly name = "smtp";
-  private transporter: Transporter | null = null;
 
   configured(): boolean {
     const port = Number(process.env.SMTP_PORT || 465);
@@ -46,23 +45,18 @@ class SmtpAdapter implements EmailAdapter {
 
   private getTransporter(): Transporter {
     if (!this.configured()) throw new Error("SMTP configuration incomplete");
-    if (!this.transporter) {
-      const port = Number(process.env.SMTP_PORT || 465);
-      this.transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST!.trim(),
-        port,
-        secure: port === 465,
-        requireTLS: port !== 465,
-        auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
-        pool: true,
-        maxConnections: 2,
-        maxMessages: 100,
-        connectionTimeout: 15_000,
-        greetingTimeout: 15_000,
-        socketTimeout: 30_000,
-      });
-    }
-    return this.transporter;
+    const port = Number(process.env.SMTP_PORT || 465);
+    return nodemailer.createTransport({
+      host: process.env.SMTP_HOST!.trim(),
+      port,
+      secure: port === 465,
+      requireTLS: port !== 465,
+      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+      pool: false,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 30_000,
+    });
   }
 
   async send(msg: EmailMessage): Promise<EmailResult> {

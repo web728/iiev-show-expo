@@ -1,5 +1,6 @@
 import "server-only";
 import { JWT } from "google-auth-library";
+import { currentRequestScope, isWorkerRuntime } from "@/lib/db/request-scope.mjs";
 
 // Keep the current misspelling by default: this must match the EXISTING tab name.
 // Or set GOOGLE_SHEETS_TAB to the exact name of your sheet tab.
@@ -8,6 +9,7 @@ export const ENQUIRY_TAB = process.env.GOOGLE_SHEETS_TAB?.trim() || "Website Enq
 const COLUMN_COUNT = 20;
 const KEY_COLUMN = "O"; // 15th column, index 14: stable submissionKey
 let client: JWT | undefined;
+const jwtKey = Symbol("iiev.sheets.jwt");
 
 export function sanitizeCell(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -42,15 +44,18 @@ function credentials(): { client_email: string; private_key: string } {
 }
 
 function jwt(): JWT {
-  if (!client) {
-    const serviceAccount = credentials();
-    client = new JWT({
-      email: serviceAccount.client_email,
-      key: serviceAccount.private_key.replace(/\\n/g, "\n"),
-      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-    });
-  }
-  return client;
+  const scope = currentRequestScope();
+  const existing = scope ? scope.resources.get(jwtKey) as JWT | undefined : isWorkerRuntime() ? undefined : client;
+  if (existing) return existing;
+  const serviceAccount = credentials();
+  const next = new JWT({
+    email: serviceAccount.client_email,
+    key: serviceAccount.private_key.replace(/\\n/g, "\n"),
+    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+  });
+  if (scope) scope.resources.set(jwtKey, next);
+  else if (!isWorkerRuntime()) client = next;
+  return next;
 }
 
 function spreadsheetUrl(a1Range: string): string {

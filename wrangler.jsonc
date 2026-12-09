@@ -1,10 +1,9 @@
 
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.mjs",
   "name": "iiev-website",
   "compatibility_date": "2026-12-02",
-
   "compatibility_flags": [
     "nodejs_compat",
     "global_fetch_strictly_public"
@@ -40,7 +39,6 @@
     "MONGODB_DB": "IIEV Expo",
     "MONGODB_POOL_SIZE": "10",
     "MONGODB_AUTO_INDEX": "false",
-    "MONGODB_URI": "mongodb+srv://web_db_user:ZyiOSeXVp9zhVxax@cluster0.mth1w3w.mongodb.net/",
 
     // Google reCAPTCHA v2
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "6Ld7YUIuAAAAADCAuwE6qB6mZJYto5xKyY-0I1XK",
@@ -62,14 +60,13 @@
     "NOTIFY_ON_VISITOR": "false"
   },
 
-  // Sensitive credentials configured separately
-  // in Cloudflare Runtime Secrets:
+  // Sensitive values stored separately in Cloudflare Secrets
   // MONGODB_URI
   // RECAPTCHA_SECRET_KEY
   // SMTP_PASS
   // GOOGLE_SERVICE_ACCOUNT_BASE64
 
-  // Static assets: images, CSS, JavaScript, fonts and videos
+  // Static assets
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -83,11 +80,31 @@
     }
   ],
 
-  // OpenNext incremental cache
+  // R2 incremental cache
   "r2_buckets": [
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "iiev-website-opennext-cache"
+    }
+  ],
+
+  // Durable Object for ISR revalidation
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+
+  // Durable Object migration
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DOQueueHandler"
+      ]
     }
   ],
 

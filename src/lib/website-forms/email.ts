@@ -65,8 +65,6 @@ export function emailRecipients(): [string, string] {
   return [addresses[0], addresses[1]];
 }
 
-let transporter: ReturnType<typeof nodemailer.createTransport> | undefined;
-
 function smtp(): ReturnType<typeof nodemailer.createTransport> {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !EMAIL_FROM) {
@@ -76,22 +74,17 @@ function smtp(): ReturnType<typeof nodemailer.createTransport> {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("SMTP_PORT must be a valid TCP port");
   }
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-      pool: true,
-      maxConnections: 2,
-      maxMessages: 100,
-      connectionTimeout: 15_000,
-      greetingTimeout: 15_000,
-      socketTimeout: 30_000,
-    });
-  }
-  return transporter;
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    pool: false,
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 30_000,
+  });
 }
 
 export function emailConfigured(): boolean {

@@ -9,14 +9,11 @@ const LABEL: Record<WebForm, string> = {
   delegate: "Delegate Registration", media: "Media Enquiry", brochure: "Brochure Download",
 };
 const esc = (value: unknown) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-let transport: ReturnType<typeof nodemailer.createTransport> | undefined;
 function smtp() {
-  if (transport) return transport;
   if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS || !process.env.EMAIL_FROM) throw new Error("SMTP configuration missing");
   const port = Number(process.env.SMTP_PORT || 465);
-  transport = nodemailer.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, pool: true, maxConnections: 2 });
-  return transport;
+  return nodemailer.createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, pool: false });
 }
 export function recipients(): string[] {
   const list = (process.env.NOTIFY_EMAILS || "").split(",").map((value) => value.trim()).filter(Boolean);

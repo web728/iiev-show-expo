@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { connectDb, isDbConfigured } from "@/lib/db/connect";
+import { connectDb, isDbConfigured, databaseErrorCategory } from "@/lib/db/connect";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,9 +21,12 @@ export async function GET() {
   } else {
     try {
       const mongoose = await connectDb();
-      await mongoose.connection.db?.admin().ping();
+      const db = mongoose.connection.db;
+      if (!db) throw new Error("Database connection has no active database");
+      await db.admin().ping();
       checks.db = "ok";
-    } catch {
+    } catch (error) {
+      console.error("[db.health]", databaseErrorCategory(error));
       checks.db = "unreachable";
       status = 503;
     }

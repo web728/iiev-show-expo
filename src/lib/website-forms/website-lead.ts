@@ -1,5 +1,6 @@
 import "server-only";
-import mongoose, { Schema, Types, type Model } from "mongoose";
+import { defineModel } from "@/models/_helpers";
+import { Schema, Types, type Model } from "mongoose";
 import { siteConfig } from "@/config/site";
 import { connectDb } from "@/lib/db/connect";
 import { emailConfigured, emailRecipients } from "./email";
@@ -125,8 +126,7 @@ const websiteLeadSchema = new Schema<WebsiteLeadDoc>(
 websiteLeadSchema.index({ form: 1, submittedAt: -1 });
 
 export const WebsiteLead: Model<WebsiteLeadDoc> =
-  (mongoose.models.WebsiteLead as Model<WebsiteLeadDoc> | undefined) ??
-  mongoose.model<WebsiteLeadDoc>("WebsiteLead", websiteLeadSchema);
+  defineModel<WebsiteLeadDoc>("WebsiteLead", websiteLeadSchema);
 
 function normalizeForm(form: WebsiteFormName): WebForm {
   const canonical = form === "exhibitor" ? "stall" : form === "partnership" ? "partner" : form;

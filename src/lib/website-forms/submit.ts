@@ -1,4 +1,5 @@
 import "server-only";
+import { defineModel } from "@/models/_helpers";
 import mongoose, { Schema, type Model } from "mongoose";
 import { appendWebsiteEnquiry } from "./sheets";
 import { emailConfigured, emailRecipients, sendLeadNotification, type EmailField } from "./email";
@@ -37,8 +38,7 @@ const websiteLeadSchema = new Schema<WebsiteLeadDoc>({
   mail2Sent: { type: Boolean, default: false },
 }, { collection: "website_enquiries", timestamps: true });
 const WebsiteLead: Model<WebsiteLeadDoc> =
-  (mongoose.models.WebsiteLead as Model<WebsiteLeadDoc> | undefined) ??
-  mongoose.model<WebsiteLeadDoc>("WebsiteLead", websiteLeadSchema);
+  defineModel<WebsiteLeadDoc>("WebsiteLead", websiteLeadSchema);
 
 const compact = (value: unknown) => Array.isArray(value) ? value.filter(Boolean).join(", ") : String(value ?? "");
 export function toWebsiteSheetRow(lead: WebsiteLeadDoc): string[] {

@@ -6,7 +6,7 @@ import { flattenZod } from "@/lib/validation/forms";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { hmac } from "@/lib/security/crypto";
 import { verifyRecaptcha } from "@/lib/security/recaptcha";
-import { DatabaseUnavailableError } from "@/lib/db/connect";
+import { DatabaseUnavailableError, databaseErrorCategory } from "@/lib/db/connect";
 import { log } from "@/lib/log";
 
 type PublicSubmissionOptions<S extends z.ZodTypeAny> = {
@@ -61,8 +61,8 @@ export async function handlePublicSubmission<S extends z.ZodTypeAny>(
         { "Retry-After": String(limited.retryAfterSec) },
       );
     }
-  } catch {
-    log.error("form.rate_limit_unavailable", { key: opts.rateKey });
+  } catch (error) {
+    log.error("form.rate_limit_unavailable", { key: opts.rateKey, reason: databaseErrorCategory(error) });
     return apiError(503, "SERVICE_UNAVAILABLE", "Form submissions are temporarily unavailable.");
   }
 

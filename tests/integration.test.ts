@@ -227,3 +227,40 @@ describe("rate limiting", () => {
     expect(results).toEqual([true, true, true, false, false]);
   });
 });
+
+describe("Worker request-scoped MongoDB connections", () => {
+  it("isolates concurrent invocations, model constructors and background database work", async () => {
+    const { connectDb } = await import("@/lib/db/connect");
+    const { runScopedFetch } = await import("@/lib/db/request-scope.mjs");
+    const { rateLimit } = await import("@/lib/security/rate-limit");
+    const mongoose = (await import("mongoose")).default;
+    const connections: (typeof mongoose.connection)[] = [];
+    const marker = randomUUID();
+    async function invoke(id: string) {
+      const pending: Promise<unknown>[] = [];
+      const ctx = { waitUntil(promise: Promise<unknown>) { pending.push(promise); } };
+      const response = await runScopedFetch(async (_req, _env, execution) => {
+        const { connection } = await connectDb();
+        connections.push(connection);
+        expect(connection).not.toBe(mongoose.connection);
+        expect((await connectDb()).connection).toBe(connection);
+        expect(M.Lead.db).toBe(connection);
+        expect(new M.Lead({})).toBeInstanceOf(M.Lead);
+        expect((await rateLimit(`scope:${marker}:${id}`, 3, 600)).ok).toBe(true);
+        execution.waitUntil((async () => {
+          expect((await connectDb()).connection).toBe(connection);
+          expect(await M.Lead.countDocuments()).toBe(0);
+          expect((await rateLimit(`scope:${marker}:${id}`, 3, 600)).remaining).toBe(1);
+        })());
+        return new Response(id);
+      }, new Request("https://example.test/api/health"), {}, ctx);
+      expect(await response.text()).toBe(id);
+      for (let i = 0; i < pending.length; i++) await pending[i];
+    }
+    await Promise.all([invoke("a"), invoke("b")]);
+    await invoke("c");
+    expect(new Set(connections).size).toBe(3);
+    expect(connections.every(connection => connection.readyState === 0)).toBe(true);
+    expect(mongoose.connection.readyState).toBe(1);
+  }, 30_000);
+});

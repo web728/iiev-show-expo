@@ -24,6 +24,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 import { COUNTRIES, INDIAN_STATES } from "@/config/options";
+import { DIAL_COUNTRY_NAMES, DIAL_COUNTRY_ORDER } from "@/config/dial-country-names";
 import { getAttribution, track, type AnalyticsEvent } from "@/lib/analytics/client";
 import { FieldShell, describedBy, inputCls } from "./fields";
 import { RecaptchaV2, type RecaptchaHandle } from "./recaptcha-v2";
@@ -133,18 +134,19 @@ const FORM_ALIAS: Record<string, WebForm> = {
   media: "media",
 };
 
-const countryDisplay = new Intl.DisplayNames(["en"], { type: "region" });
 const DIAL_OPTIONS = getCountries()
   .map((code) => ({
     value: code,
-    name: countryDisplay.of(code) || code,
+    name: DIAL_COUNTRY_NAMES[code] || code,
     dial: `+${getCountryCallingCode(code)}`,
   }))
   .sort((a, b) => {
     const priority: Record<string, number> = { IN: 0, AE: 1, US: 2, GB: 3 };
     const pa = priority[a.value] ?? 99;
     const pb = priority[b.value] ?? 99;
-    return pa !== pb ? pa - pb : a.name.localeCompare(b.name);
+    return pa !== pb ? pa - pb :
+      (DIAL_COUNTRY_ORDER.get(a.value) ?? 999) - (DIAL_COUNTRY_ORDER.get(b.value) ?? 999) ||
+      (a.value < b.value ? -1 : a.value > b.value ? 1 : 0);
   });
 
 const COUNTRY_SYNONYMS: Record<string, string> = {
@@ -193,7 +195,7 @@ export function SmartForm({
   renderSuccess,
   minimal = false,
   autosave = true,
-  autosaveEndpoint = "/api/forms/autosave/",
+  autosaveEndpoint = "/api/forms/draft/",
   autosaveForm,
 }: Props) {
   const [status, setStatus] = useState<FormStatus>({ phase: "idle" });
