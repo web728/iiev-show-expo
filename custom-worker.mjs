@@ -7,8 +7,10 @@ export { DOQueueHandler } from './.open-next/worker.js';
 
 globalThis[Symbol.for('iiev.worker.runtime')] = true;
 
-export default {
+const worker = {
   fetch(request, env, ctx) {
     return runScopedFetch(handler.fetch.bind(handler), request, env, ctx);
   },
 };
+
+export default worker;
