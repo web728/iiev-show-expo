@@ -54,7 +54,7 @@
     "SMTP_USER": "web@futurexpr.com",
 
     // Email notification configuration
-    "EMAIL_FROM": "IIEV Show Website <web@futurextrade.com>",
+    "EMAIL_FROM": "IIEV Show Website <web@futurexpr.com>",
     "NOTIFY_EMAILS": "admin@futurextrade.com,info@futurextrade.com",
     "SEND_ACKNOWLEDGEMENTS": "true",
     "NOTIFY_ON_VISITOR": "false"
